@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>O'zbekcha GTA 2D</title>
+<style>
+    body { margin:0; background:#cceeff; display:flex; justify-content:center; align-items:center; height:100vh; }
+    canvas { border:3px solid green; background:#e0f7e0; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = { x:100, y:100, size:30, color:"blue", inCar:false };
+let cars = [
+    { x:200, y:200, width:50, height:80, color:"red", occupied:false },
+    { x:400, y:150, width:50, height:80, color:"yellow", occupied:false },
+    { x:600, y:300, width:50, height:80, color:"green", occupied:false }
+];
+let npcs = [
+    { x:300, y:300, size:20, color:"purple" },
+    { x:500, y:400, size:20, color:"orange" }
+];
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "black";
+    ctx.font = "20px Arial";
+    ctx.fillText("O'zbekcha Shahar GTA", 300, 30);
+
+    for(let car of cars){
+        ctx.fillStyle = car.color;
+        ctx.fillRect(car.x, car.y, car.width, car.height);
+    }
+
+    for(let npc of npcs){
+        ctx.fillStyle = npc.color;
+        ctx.fillRect(npc.x, npc.y, npc.size, npc.size);
+    }
+
+    if(!player.inCar){
+        ctx.fillStyle = player.color;
+        ctx.fillRect(player.x, player.y, player.size, player.size);
+    }
+}
+
+function update() {
+    if(!player.inCar){
+        if(keys["ArrowUp"]) player.y -= 3;
+        if(keys["ArrowDown"]) player.y += 3;
+        if(keys["ArrowLeft"]) player.x -= 3;
+        if(keys["ArrowRight"]) player.x += 3;
+
+        if(keys[" "]){
+            for(let car of cars){
+                if(!car.occupied &&
+                   player.x < car.x + car.width &&
+                   player.x + player.size > car.x &&
+                   player.y < car.y + car.height &&
+                   player.y + player.size > car.y){
+                       player.inCar = true;
+                       car.occupied = true;
+                       player.currentCar = car;
+                       break;
+                }
+            }
+        }
+    } else {
+        let car = player.currentCar;
+        if(keys["ArrowUp"]) car.y -= 5;
+        if(keys["ArrowDown"]) car.y += 5;
+        if(keys["ArrowLeft"]) car.x -= 5;
+        if(keys["ArrowRight"]) car.x += 5;
+        if(keys[" "]){
+            player
